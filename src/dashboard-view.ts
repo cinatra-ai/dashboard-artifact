@@ -177,8 +177,8 @@ function analyticsBodyOf(configuration: Record<string, unknown>): Record<string,
   return isRecord(body) ? body : null;
 }
 
-function isNonEmptyString(value: unknown): boolean {
-  return typeof value === "string" && value.length > 0;
+function isNonBlankString(value: unknown): boolean {
+  return typeof value === "string" && value.trim().length > 0;
 }
 
 function isIntegerFrom(value: unknown, minimum: number): boolean {
@@ -186,13 +186,13 @@ function isIntegerFrom(value: unknown, minimum: number): boolean {
 }
 
 /** The one rule for a portlet the composition can draw: an id and a title that
- * are non-empty strings, a place that is a whole number from 0, and a size that
+ * are non-blank strings, a place that is a whole number from 0, and a size that
  * is a whole number from 1. */
 function isComposable(portlet: unknown): portlet is DashboardPortlet {
   return (
     isRecord(portlet) &&
-    isNonEmptyString(portlet.id) &&
-    isNonEmptyString(portlet.title) &&
+    isNonBlankString(portlet.id) &&
+    isNonBlankString(portlet.title) &&
     isIntegerFrom(portlet.x, 0) &&
     isIntegerFrom(portlet.y, 0) &&
     isIntegerFrom(portlet.w, 1) &&
@@ -355,12 +355,14 @@ export function isPortletSnapshot(input: DashboardViewInput): boolean {
 // instance id, and `configuration`, the dashboard configuration the entry's
 // bindings need, as stored (an apiVersion 1.2 envelope or a body). The instance
 // id names the entry in that configuration's analytics body, which is what the
-// composition narrows by. A cut missing any of its four facts floors: "A display
-// draws no typed sentence when a fact it needs is missing."
+// composition narrows by. Each fact must be a string. A fact that is empty or
+// contains only white space counts as missing. The display uses each accepted
+// value exactly as stored. A cut missing any of its four facts floors:
+// "A display draws no typed sentence when a fact it needs is missing."
 const CUT_FACTS = ["dashboardId", "dashboardTitle", "dashboardRevisionId", "portletInstanceId"] as const;
 
 function cutOf(record: Record<string, unknown>): PortletCut | null {
-  if (!CUT_FACTS.every((fact) => isNonEmptyString(record[fact]))) return null;
+  if (!CUT_FACTS.every((fact) => isNonBlankString(record[fact]))) return null;
   return {
     dashboardId: record.dashboardId as string,
     dashboardTitle: record.dashboardTitle as string,

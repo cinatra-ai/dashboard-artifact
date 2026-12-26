@@ -203,6 +203,14 @@ describe("the portlet floors", () => {
     },
   );
 
+  it.each(["dashboardId", "dashboardTitle", "dashboardRevisionId", "portletInstanceId"])(
+    "floors a cut with a whitespace-only %s",
+    (fact) => {
+      const floor = floorOf(portletProps({}, cutRecord({ [fact]: " \t\n" })));
+      expect(floor.getAttribute("data-dashboard-floor")).toBe("portlet-cut-unreadable");
+    },
+  );
+
   it("floors a cut whose configuration does not hold its entry", () => {
     const floor = floorOf(portletProps({}, cutRecord({ portletInstanceId: "p9" })));
     expect(floor.getAttribute("data-dashboard-floor")).toBe("portlet-entry-missing");

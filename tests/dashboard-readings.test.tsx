@@ -236,9 +236,11 @@ describe("the six readings of the dashboard display", () => {
   it.each([
     ["no id", { id: undefined }],
     ["an empty id", { id: "" }],
+    ["a whitespace-only id", { id: " \t\n" }],
     ["an id that is a number", { id: 1 }],
     ["no title", { title: undefined }],
     ["an empty title", { title: "" }],
+    ["a whitespace-only title", { title: " \t\n" }],
     ["a title that is a number", { title: 1 }],
     ["x below 0", { x: -1 }],
     ["x not whole", { x: 1.5 }],
