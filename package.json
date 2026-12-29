@@ -69,6 +69,7 @@
         {
           "type": "@cinatra-ai/dashboard-artifact:dashboard",
           "claim": "dedicated",
+          "coreRecord": "dashboard",
           "dispositions": {
             "projection": "artifact-safe",
             "pinnable": false,

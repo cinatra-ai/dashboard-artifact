@@ -67,6 +67,8 @@ export const dashboardArtifactManifest: SemanticArtifactManifest = {
     {
       type: DASHBOARD_ARTIFACT_OBJECT_TYPE,
       claim: "dedicated",
+      // A row of this type stands for a dashboard that core keeps (cinatra#8061).
+      coreRecord: "dashboard",
       // NOTE: no `mutability` class is declared here. A dashboard twin is a
       // LIVING record that the transactional twin writer (slice B1b) updates on
       // every dashboard-truth mutation (update, upsertConfig, publish, archive,
