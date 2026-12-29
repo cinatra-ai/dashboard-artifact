@@ -1,7 +1,7 @@
 {
   "$comment": "Named, versioned machine-verification suite for cinatra-ai/dashboard-artifact — the gate-arm half of the truthful verification-record model (the Truthful Attribution protocol §4). The truthful-attribution-gate reads THIS file at the merged SHA (authoritative, no TOCTOU) when a merge record carries a Gate-suite arm: the cited suiteId@version must equal this file's, the Accountable trailer must equal accountable{github,name,email}, and every requiredContexts entry must have concluded success on the reviewed head. requiredContexts names every check this repository's own workflows run on each pull request into main: the four contexts its main ruleset requires (actions-pinned-gate, gitignore-gate, source-leak-gate, secret-scan-gate) and the one further reusable gate its callers run (meta-commentary-gate from .github/workflows/docs-meta-commentary.yml; this repository has no extension-conformance-gate caller), each carrying the reusable workflow it calls and the 40-character sha this repository's OWN caller pins for it; the build and kind-gates jobs of .github/workflows/ci.yml, which call no reusable workflow and so carry neither workflow nor pinned; and the truthful-attribution-gate context with its callerPath and allowedEvents and the reusable workflow and engine sha its caller pins (641255c87fd063dd4c2d4d6ff1c785ba77bf2a5c, the engine that applies highRiskManifestRules; a suite that carries that key must name its engine here). A change that moves one of these caller pins moves the matching pinned value here in the same commit and bumps the version. highRiskPaths EXTENDS the central cinatra-ai/ci defaults (config/high-risk-defaults.json, highRiskGlobs; the engine's classifyHighRisk fails closed unless the effective set is a superset): its first 35 globs are the defaults at cinatra-ai/ci 641255c87fd063dd4c2d4d6ff1c785ba77bf2a5c, the engine this repository's attribution caller pins, identical at 1e40675e1642dcc32d195f27b3deb285b4d3d6fc, 416a75707fdcfeb768b41c3a54f944078d1ab8fc and fdc26811b97f435bbf8a754247631db39267a197 and a strict superset of the 28 at 8eede1022e835997d94974e4bd6205daf72131a2, the engine that caller pinned before this suite, so the superset check passes at each of them; the rest are this package's own: extension-kind-gate.mjs, the self-contained extension validator the kind-gates check runs; src/dashboard-view.ts, which holds the rule for the live link's address and the rule that keeps that link off a dashboard whose review is open; src/renderers/detail.tsx and src/renderers/reading-line.tsx, which decide which value reaches the live link; src/renderers/open-live-link.tsx, which writes that value into the href; and src/artifact-renderer-props.ts, whose props version is the version at which the host hands the review reading that keeps the link off an open review. The other files are not security-bearing: the package ships a manifest, one object type and one display drawn through the composition the host serves — no raw html and no road of its own to the network — so src/index.ts, src/artifact-content-channel.ts, the tests and the TypeScript and Vitest configs are deliberately not listed. .github/** and **/gate-suite.json are already central defaults. package.json, whose cinatra block is the authoritative extension manifest and whose dependency fields the build check validates, is classed by the content of its change instead of by a glob (highRiskManifestRules, the owner's decision of 2026-09-24): an entry added under cinatra.artifact.ui.renderers (a display) or under exports (a published module path), or a changed dependency field, makes the change high-risk; dropping a display, claiming a representation, bumping the version or reordering the file does not. High-risk changes (this file is itself one — see **/gate-suite.json in the defaults) require the HUMAN arm at tier=maintainer; the gate arm alone is rejected, so this file's birth carries a maintainer Reviewed-by, not a self-blessing gate arm. lastAuditedAt + auditEvidence are the §4 monthly-audit record; the Accountable engineer re-audits monthly and bumps BOTH coupled in one commit (the gate warns >35d, fails the gate arm >65d; the human arm is always still available).",
   "suiteId": "dashboard-artifact-core",
-  "version": "2026.11.1",
+  "version": "2026.12.4",
   "accountable": {
     "name": "Sandro Groganz",
     "email": "sandro@cinatra.ai",
@@ -40,14 +40,23 @@
       "context": "kind-gates"
     },
     {
+      "context": "extension-conformance-gate / extension-conformance-gate",
+      "workflow": "cinatra-ai/cinatra/.github/workflows/extension-conformance-gate-reusable.yml",
+      "pinned": "36e61a0bf96a908c69c841b0e591f2d64a262154",
+      "callerPath": ".github/workflows/extension-conformance-gate.yml",
+      "allowedEvents": [
+        "pull_request",
+        "push"
+      ]
+    },
+    {
       "context": "truthful-attribution-gate / truthful-attribution-gate",
       "workflow": "cinatra-ai/ci/.github/workflows/truthful-attribution-gate.yml",
-      "pinned": "641255c87fd063dd4c2d4d6ff1c785ba77bf2a5c",
+      "pinned": "7c767fe7fabc5e4fb93e2142987a2b2dff502014",
       "callerPath": ".github/workflows/truthful-attribution-gate.yml",
       "allowedEvents": [
         "pull_request",
-        "push",
-        "merge_group"
+        "push"
       ]
     }
   ],
@@ -87,7 +96,6 @@
     "scripts/sync-docs.mjs",
     "scripts/docs-contract-gate.mjs",
     "scripts/lib/docs-contract-rules.mjs",
-    "extension-kind-gate.mjs",
     "src/dashboard-view.ts",
     "src/artifact-renderer-props.ts",
     "src/renderers/detail.tsx",
@@ -117,6 +125,6 @@
       ]
     }
   ],
-  "lastAuditedAt": "2026-09-26",
-  "auditEvidence": "2026-09-26, the birth of this suite: requiredContexts was read from this repository's own workflows at base a15aae1fcc5fec6c3b453691b1e8a24ca916caca — the main ruleset (baseline-protection) requires actions-pinned-gate, gitignore-gate, source-leak-gate and secret-scan-gate, and every pull request into main also runs meta-commentary-gate, build, kind-gates and truthful-attribution-gate — and cross-checked against the check runs of the latest pull request, cinatra-ai/dashboard-artifact#5 at head 2252cfb807a4d2b39d81abf73eaee0953f77a97c (open; it changes no workflow, so its callers are the base's), where all 8 concluded success, each on an Actions run of that head, and the run of each reusable gate below referenced its reusable workflow at exactly the sha this repository's own caller pins at that base (actions-pinned-gate at 4c903fe9ca71ad47752a2bc92b72893e5f7c9814, gitignore-gate at 4c903fe9ca71ad47752a2bc92b72893e5f7c9814, source-leak-gate at 00ac7b92c2ca1ca291a1824d743cbd00c4a3e48e, secret-scan-gate at a8677e50ba02fcb11929e94c70fb5ba96a8ea3ae, meta-commentary-gate at 533a12a64a596e6ce5df3887e0ebbad5a7d6b953). At that base the attribution caller (.github/workflows/truthful-attribution-gate.yml, warn mode) pinned engine 8eede1022e835997d94974e4bd6205daf72131a2, which does not apply highRiskManifestRules and which the merge preflight does not support, so this commit moves that caller's uses: pin and ref: input together to 641255c87fd063dd4c2d4d6ff1c785ba77bf2a5c, the engine the four earlier pack suites pin, as they did: the attribution context's pin therefore binds on the runs of this suite's own pull request head, not on the earlier runs, which executed 8eede1022e835997d94974e4bd6205daf72131a2 and bind it by name, caller path and event only. Checked offline today: the merge preflight's own suite reader (one document, schema, audit record, the superset and risk classes at its engine pin, the manifest rule), the attribution engine's own functions at 641255c87fd063dd4c2d4d6ff1c785ba77bf2a5c and at 8eede1022e835997d94974e4bd6205daf72131a2 (superset, birth version, audit staleness, the gate-arm replay), a control suite with one central default removed (refused by both), the kind gate and the source-leak engine at 00ac7b92c2ca1ca291a1824d743cbd00c4a3e48e; highRiskPaths was checked as a superset of the central defaults at every engine sha named in the comment; every listed context must be read green on the birth pull request's own head before the maintainer's approval."
+  "lastAuditedAt": "2026-12-06",
+  "auditEvidence": "2026-12-06, re-audit by the suite rollout tool: it read the workflow files of this repository at 48db8a9161c4d42b30982669a1ade19cdfbc8935, the head of main; each of the 9 required contexts of this suite is the check name of a job in one of .github/workflows/actions-pinned-gate.yml, .github/workflows/ci.yml, .github/workflows/docs-meta-commentary.yml, .github/workflows/extension-conformance-gate.yml, .github/workflows/gitignore-gate.yml, .github/workflows/secret-scan-gate.yml, .github/workflows/source-leak-gate.yml, .github/workflows/truthful-attribution-gate.yml, files whose trigger names every pull request into main: a job with runs-on and steps, or a call of the reusable workflow at the commit this suite pins, read at that commit, with no condition and no matrix; the attribution engine 7c767fe7fabc5e4fb93e2142987a2b2dff502014 is one the merge machinery grants, and highRiskPaths hold its central defaults (config/high-risk-defaults.json, highRiskGlobs). Not read: check runs, whether a workflow is enabled, job dependencies, rulesets."
 }

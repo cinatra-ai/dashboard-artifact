@@ -29,6 +29,7 @@ const pkg = JSON.parse(
       objectTypes?: Array<{
         type: string;
         claim: string;
+        coreRecord?: string;
         dispositions?: {
           projection?: string;
           pinnable?: boolean;
@@ -71,6 +72,20 @@ describe("package.json manifest — the generic dashboard-artifact identity", ()
 
   it("omits dependency edges (a system base is platform-guaranteed)", () => {
     expect(pkg.cinatra.dependencies).toEqual([]);
+  });
+
+  // cinatra#8061: the host finds the type whose rows stand for a dashboard it
+  // keeps by this declaration, never by the package name or the type id.
+  it("names the core record of the dashboard type", () => {
+    expect(pkg.cinatra.artifact.objectTypes!.map((claim) => [claim.type, claim.coreRecord])).toEqual([
+      ["@cinatra-ai/dashboard-artifact:dashboard", "dashboard"],
+    ]);
+  });
+
+  // cinatra#4849: the host finds the type that twins a core dashboard record by
+  // this role, never by the package name or the type id.
+  it("claims the artifact-dashboard-twin role", () => {
+    expect((pkg.cinatra as { roles?: unknown }).roles).toEqual(["artifact-dashboard-twin"]);
   });
 
   it("declares only the allowed cinatra.* keys", () => {

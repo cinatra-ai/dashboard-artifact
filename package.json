@@ -45,6 +45,9 @@
       "name": "Cinatra"
     },
     "dependencies": [],
+    "roles": [
+      "artifact-dashboard-twin"
+    ],
     "artifact": {
       "accepts": {
         "dashboard": true
@@ -67,6 +70,7 @@
         {
           "type": "@cinatra-ai/dashboard-artifact:dashboard",
           "claim": "dedicated",
+          "coreRecord": "dashboard",
           "dispositions": {
             "projection": "artifact-safe",
             "pinnable": false,
