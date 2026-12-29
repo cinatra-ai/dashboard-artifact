@@ -275,9 +275,9 @@ describe("another revision in a mounted display", () => {
   // The composition keeps the numbers it read for as long as it is mounted, so
   // the numbers and the time beside them start anew together.
   it.each([
-    ["portlet", portletProps(), DASHBOARD_PORTLET_MEDIA_TYPE],
-    ["dashboard", props(), props().representation!.mime],
-  ])("mounts the %s composition anew and stamps its time again", (_name, first, mime) => {
+    ["portlet", portletProps(), DASHBOARD_PORTLET_MEDIA_TYPE, "read-only-single-portlet"],
+    ["dashboard", props(), props().representation!.mime, "read-only-composed-dashboard"],
+  ])("mounts the %s composition anew and stamps its time again", (_name, first, mime, double) => {
     const next = "rev_next";
     const second = {
       ...first,
@@ -285,7 +285,7 @@ describe("another revision in a mounted display", () => {
       content: { ...first.content, representationRevisionId: next },
     } as ArtifactRendererProps;
     const time = () => container.querySelector("[data-dashboard-reading] time")?.textContent;
-    const composition = () => container.querySelector("[data-double]");
+    const composition = () => container.querySelector(`[data-double="${double}"]`);
 
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(2026, 8, 29, 9, 0, 0));
@@ -302,6 +302,7 @@ describe("another revision in a mounted display", () => {
     rerender(<Detail {...second} />);
     expect(container.querySelector("[data-revision]")?.getAttribute("data-revision")).toBe(next);
     expect(time()).toBe("10:15");
+    expect(composition(), "no composition is drawn for the next revision").not.toBeNull();
     expect(composition() === mounted, "the earlier composition is still mounted").toBe(false);
   });
 });
