@@ -53,7 +53,6 @@ const ARTIFACT_ALLOWED_CINATRA_KEYS = new Set([
   "apiVersion",
   "artifact",
   "dependencies",
-  "roles",
   "displayName",
   "vendor",
 ]);
@@ -79,13 +78,8 @@ describe("package.json manifest — the generic dashboard-artifact identity", ()
   it("names the core record of the dashboard type", () => {
     expect(pkg.cinatra.artifact.objectTypes!.map((claim) => [claim.type, claim.coreRecord])).toEqual([
       ["@cinatra-ai/dashboard-artifact:dashboard", "dashboard"],
+      ["@cinatra-ai/dashboard-artifact:portlet", undefined],
     ]);
-  });
-
-  // cinatra#4849: the host finds the type that twins a core dashboard record by
-  // this role, never by the package name or the type id.
-  it("claims the artifact-dashboard-twin role", () => {
-    expect((pkg.cinatra as { roles?: unknown }).roles).toEqual(["artifact-dashboard-twin"]);
   });
 
   it("declares only the allowed cinatra.* keys", () => {
