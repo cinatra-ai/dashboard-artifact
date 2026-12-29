@@ -3,7 +3,8 @@
 // configuration is frozen at the pinned revision and that the numbers are
 // current, as of the reader's own local time. The time is stamped ONCE, when
 // the line mounts in the reader's browser beside the data road it was handed,
-// so the server never writes a time.
+// so the server never writes a time. The display is keyed by its revision,
+// so another revision is stamped anew.
 //
 // The line draws the one live-dashboard link only when it is handed an address,
 // which the view resolver hands it unless a review is still open.

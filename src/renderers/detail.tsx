@@ -151,7 +151,10 @@ function PortletDetail(props: ArtifactRendererProps): ReactElement {
   }
 
   return (
+    // Keyed by the revision: the composition keeps the numbers it read while it
+    // is mounted, and the reading line its time, so both start anew together.
     <article
+      key={view.revisionId}
       className="overflow-hidden"
       data-conformance-id={PORTLET_DISPLAY_ID}
       data-kind="artifact"
@@ -223,6 +226,7 @@ export default function DashboardArtifactDetail(props: ArtifactRendererProps): R
 
   return (
     <article
+      key={view.revisionId}
       className="overflow-hidden"
       data-conformance-id={DISPLAY_ID}
       data-kind="artifact"

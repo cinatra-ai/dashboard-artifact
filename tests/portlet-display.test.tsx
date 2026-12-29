@@ -6,7 +6,7 @@
 // link is drawn only once the review is continued.
 
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import Detail from "../src/renderers/detail";
 import type { ArtifactRendererProps } from "../src/artifact-renderer-props";
@@ -77,6 +77,7 @@ function handed(container: HTMLElement, double: string): Record<string, unknown>
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
 });
 
 describe("the portlet branch", () => {
@@ -234,5 +235,40 @@ describe("the portlet floors", () => {
   it("is total: a missing input resolves to a floor, never a throw", () => {
     expect(resolvePortletView(undefined)).toEqual({ kind: "floor", reason: "props-version" });
     expect(resolvePortletView(null)).toEqual({ kind: "floor", reason: "props-version" });
+  });
+});
+
+describe("another revision in a mounted display", () => {
+  // The composition keeps the numbers it read for as long as it is mounted, so
+  // the numbers and the time beside them start anew together.
+  it.each([
+    ["portlet", portletProps(), DASHBOARD_PORTLET_MEDIA_TYPE],
+    ["dashboard", props(), props().representation!.mime],
+  ])("mounts the %s composition anew and stamps its time again", (_name, first, mime) => {
+    const next = "rev_next";
+    const second = {
+      ...first,
+      representation: { revisionId: next, mime },
+      content: { ...first.content, representationRevisionId: next },
+    } as ArtifactRendererProps;
+    const time = () => container.querySelector("[data-dashboard-reading] time")?.textContent;
+    const composition = () => container.querySelector("[data-double]");
+
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 8, 29, 9, 0, 0));
+    const { container, rerender } = render(<Detail {...first} />);
+    expect(time()).toBe("09:00");
+    const mounted = composition();
+    expect(mounted).not.toBeNull();
+
+    vi.setSystemTime(new Date(2026, 8, 29, 10, 15, 0));
+    rerender(<Detail {...first} />);
+    expect(time()).toBe("09:00");
+    expect(composition() === mounted).toBe(true);
+
+    rerender(<Detail {...second} />);
+    expect(container.querySelector("[data-revision]")?.getAttribute("data-revision")).toBe(next);
+    expect(time()).toBe("10:15");
+    expect(composition() === mounted, "the earlier composition is still mounted").toBe(false);
   });
 });
